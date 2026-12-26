@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#080808" />
+  <title>Prince Patel — Daily Mastery</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080808;
+      --panel: #0d0d0d;
+      --panel-soft: #111111;
+      --panel-hover: #191919;
+      --border: #292929;
+      --border-strong: #3a3a3a;
+      --text: #f3f3f3;
+      --muted: #a1a1a1;
+      --faint: #777777;
+      --accent: #d9d9d9;
+      --success: #82c7a5;
+      --danger: #d98f8f;
+      --radius: 18px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+    .shell { width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 44px 0 56px; }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+    .identity { min-width: 0; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      color: #fafafa;
+      font-size: clamp(25px, 4vw, 34px);
+      line-height: 1.1;
+      font-weight: 650;
+      letter-spacing: -.045em;
+    }
+    .subheading { margin: 9px 0 0; color: var(--muted); font-size: 14px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #101010;
+      color: #dedede;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px #82c7a51c; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .summary-card {
+      min-height: 86px;
+      padding: 15px 17px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+    .summary-label { color: var(--muted); font-size: 12px; }
+    .summary-value { margin-top: 5px; font-size: 22px; font-weight: 620; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+
+    .workspace { display: grid; grid-template-columns: 258px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .day-panel, .main-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      min-width: 0;
+    }
+    .day-panel { overflow: hidden; }
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 17px 14px;
+      border-bottom: 1px solid #202020;
+    }
+    .panel-heading h2, .daily-head h2 { margin: 0; font-size: 15px; font-weight: 640; letter-spacing: -.015em; }
+    .panel-heading small { color: var(--muted); font-size: 11px; }
+    .day-list {
+      max-height: 610px;
+      overflow: auto;
+      padding: 7px;
+      scrollbar-color: #3a3a3a transparent;
+      scrollbar-width: thin;
+    }
+    .day-link {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      width: 100%;
+      gap: 4px 8px;
+      margin: 2px 0;
+      padding: 10px 10px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .day-link:hover { background: #171717; }
+    .day-link.active { border-color: #343434; background: #1b1b1b; }
+    .day-title { overflow: hidden; color: #ededed; font-size: 13px; font-weight: 570; text-overflow: ellipsis; white-space: nowrap; }
+    .day-date { grid-column: 1; color: var(--faint); font-size: 11px; }
+    .day-side { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .day-state { width: 7px; height: 7px; border-radius: 50%; border: 1px solid #696969; }
+    .day-state.done { border-color: var(--success); background: var(--success); }
+    .day-state.partial { border-color: #c5c5c5; background: #c5c5c5; }
+
+    .main-panel { padding: 23px 25px 20px; }
+    .daily-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+    .day-kicker { margin: 0 0 5px; color: var(--muted); font-size: 12px; }
+    .daily-head h2 { font-size: 22px; letter-spacing: -.035em; }
+    .daily-date { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .count-pill {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #222;
+      color: #e1e1e1;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track { width: 100%; height: 8px; margin: 21px 0 13px; overflow: hidden; border-radius: 999px; background: #292929; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: #d5d5d5; transition: width .2s ease; }
+    .progress-caption { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11px; }
+
+    .task-list { margin-top: 19px; }
+    .task-row {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+      padding: 13px 2px;
+      border-bottom: 1px solid #202020;
+      cursor: pointer;
+    }
+    .task-row:last-child { border-bottom: 0; }
+    .task-check {
+      appearance: none;
+      display: grid;
+      place-items: center;
+      width: 23px;
+      height: 23px;
+      margin: 1px 0 0;
+      border: 1.5px solid #686868;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .task-check::after {
+      content: "";
+      width: 6px;
+      height: 10px;
+      border: solid #101010;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) scale(0);
+      transition: transform .12s ease;
+      margin-top: -2px;
+    }
+    .task-check:checked { border-color: #eeeeee; background: #eeeeee; }
+    .task-check:checked::after { transform: rotate(45deg) scale(1); }
+    .task-check:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid #bdbdbd; outline-offset: 3px; }
+    .task-copy { min-width: 0; }
+    .task-name { display: block; color: #ededed; font-size: 15px; font-weight: 570; line-height: 1.25; }
+    .task-desc { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .task-row.completed .task-name { color: #999; }
+    .task-row.completed .task-desc { color: #727272; }
+
+    .notes-wrap { margin-top: 20px; padding-top: 17px; border-top: 1px solid #242424; }
+    .notes-label { display: block; margin-bottom: 8px; color: #dedede; font-size: 13px; font-weight: 570; }
+    .notes-hint { margin-left: 6px; color: var(--faint); font-size: 11px; font-weight: 400; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      padding: 11px 12px;
+      border: 1px solid #303030;
+      border-radius: 11px;
+      background: #090909;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    textarea::placeholder { color: #686868; }
+
+    .bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+    .nav-buttons { display: flex; gap: 8px; }
+    .btn {
+      min-height: 36px;
+      padding: 8px 13px;
+      border: 1px solid #343434;
+      border-radius: 999px;
+      background: transparent;
+      color: #e3e3e3;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .btn:hover:not(:disabled) { background: #1c1c1c; border-color: #555; }
+    .btn:disabled { opacity: .35; cursor: not-allowed; }
+    .btn.subtle { color: var(--muted); border-color: transparent; }
+    .btn.subtle:hover:not(:disabled) { color: #ededed; border-color: #333; }
+    .footer-note { display: flex; align-items: center; gap: 7px; color: var(--faint); font-size: 11px; }
+    .footer-note .status-dot { width: 6px; height: 6px; box-shadow: none; }
+    .tools-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; padding-top: 13px; border-top: 1px solid #202020; }
+    .text-button { padding: 4px 0; border: 0; background: transparent; color: #969696; font-size: 11px; cursor: pointer; }
+    .text-button:hover { color: #eee; }
+    .text-button.danger:hover { color: var(--danger); }
+    .jump-control { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
+    .jump-control input { width: 57px; padding: 5px 7px; border: 1px solid #343434; border-radius: 7px; background: #090909; color: #eee; font-size: 12px; }
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 10;
+      padding: 10px 14px;
+      border: 1px solid #383838;
+      border-radius: 999px;
+      background: #171717;
+      color: #e8e8e8;
+      font-size: 12px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .storage-warning { display: none; margin: 0 0 16px; padding: 10px 12px; border: 1px solid #654747; border-radius: 10px; background: #211515; color: #e6baba; font-size: 12px; }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 28px, 600px); padding: 28px 0 38px; }
+      .topbar { display: block; }
+      .top-actions { justify-content: flex-start; margin-top: 16px; }
+      .summary-grid { gap: 8px; }
+      .summary-card { min-height: 77px; padding: 12px; }
+      .summary-value { font-size: 19px; }
+      .workspace { grid-template-columns: 1fr; }
+      .day-panel { order: 2; }
+      .main-panel { order: 1; padding: 19px 17px 16px; }
+      .day-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 240px; }
+      .day-link { min-width: 0; }
+      .day-date { font-size: 10px; }
+      .day-side { gap: 4px; font-size: 10px; }
+    }
+    @media (max-width: 420px) {
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+      .summary-card:last-child { grid-column: 1 / -1; }
+      .daily-head h2 { font-size: 20px; }
+      .bottom-row { align-items: flex-start; flex-direction: column; }
+      .tools-row { align-items: flex-start; flex-direction: column; }
+      .day-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="identity">
+        <p class="eyebrow">Personal development workspace</p>
+        <h1>PRINCE PATEL</h1>
+        <p class="subheading">Build knowledge. Practise deliberately. Improve every day.</p>
+      </div>
+      <div class="top-actions">
+        <span class="pill"><span class="status-dot"></span> Saved automatically</span>
+        <span class="pill" id="start-date-pill">Starting date —</span>
+      </div>
+    </header>
+
+    <div class="storage-warning" id="storage-warning" role="alert">
+      Browser storage is unavailable. Your changes may not remain after you close this page. Try opening the file in Chrome and allowing site data.
+    </div>
+
+    <section class="summary-grid" aria-label="Overall progress">
+      <div class="summary-card">
+        <div class="summary-label">Current day</div>
+        <div class="summary-value" id="summary-day">Day 1</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Activities completed</div>
+        <div class="summary-value" id="summary-tasks">0</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Days with progress</div>
+        <div class="summary-value" id="summary-days">0</div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <aside class="day-panel" aria-label="Day navigation">
+        <div class="panel-heading">
+          <h2>Your days</h2>
+          <small id="days-count">1–365</small>
+        </div>
+        <nav class="day-list" id="day-list" aria-label="Choose a day"></nav>
+      </aside>
+
+      <section class="main-panel" aria-labelledby="daily-title">
+        <div class="daily-head">
+          <div>
+            <p class="day-kicker" id="day-kicker">DAILY CHECK-IN</p>
+            <h2 id="daily-title">Day 1</h2>
+            <p class="daily-date" id="daily-date">—</p>
+          </div>
+          <span class="count-pill" id="count-pill">0/6 completed</span>
+        </div>
+
+        <div class="progress-track" aria-label="Daily completion">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-caption">
+          <span id="progress-message">Your progress for this day</span>
+          <span id="progress-percent">0%</span>
+        </div>
+
+        <div class="task-list" id="task-list">
+          <label class="task-row" data-task="mathematics">
+            <input class="task-check" type="checkbox" />
+            <span class="task-copy"><span class="task-name">Mathematics</span><span class="task-desc">Understand concepts and solve mathematical problems.</span></span>
+          </label>
+          <label class="task-row" data-task="communication">
+            <input class="task-check" type="checkbox" />
+            <span class="task-copy"><span class="task-name">Communication</span><span class="task-desc">Practise speaking, listening, reading or writing.</span></span>
+          </label>
+          <label class="task-row" data-task="typing">
+            <input class="task-check" type="checkbox" />
+            <span class="task-copy"><span class="task-name">Typing</span><span class="task-desc">Build typing accuracy, speed and keyboard familiarity.</span></span>
+          </label>
+          <label class="task-row" data-task="classes">
+            <input class="task-check" type="checkbox" />
+            <span class="task-copy"><span class="task-name">Classes</span><span class="task-desc">Attend classes and review the topics taught.</span></span>
+          </label>
+          <label class="task-row" data-task="practice">
+            <input class="task-check" type="checkbox" />
+            <span class="task-copy"><span class="task-name">Practice Problem</span><span class="task-desc">Attempt problems independently and analyse mistakes.</span></span>
+          </label>
+          <label class="task-row" data-task="revision">
+            <input class="task-check" type="checkbox" />
+            <span class="task-copy"><span class="task-name">Revision</span><span class="task-desc">Recall and revise previously studied material.</span></span>
+          </label>
+        </div>
+
+        <div class="notes-wrap">
+          <label class="notes-label" for="daily-notes">Daily notes <span class="notes-hint">Optional — saved with this day</span></label>
+          <textarea id="daily-notes" placeholder="What did you learn today? What should you improve tomorrow?"></textarea>
+        </div>
+
+        <div class="bottom-row">
+          <div class="nav-buttons">
+            <button class="btn" id="previous-day" type="button">← Previous day</button>
+            <button class="btn" id="next-day" type="button">Next day →</button>
+          </div>
+          <div class="footer-note"><span class="status-dot"></span><span id="save-status">Changes save automatically</span></div>
+        </div>
+        <div class="tools-row">
+          <div class="jump-control">
+            <label for="jump-day">Go to day</label>
+            <input id="jump-day" type="number" min="1" max="3650" value="1" inputmode="numeric" />
+            <button class="text-button" id="jump-button" type="button">Go</button>
+          </div>
+          <button class="text-button danger" id="clear-day" type="button">Clear this day</button>
+          <button class="text-button" id="export-data" type="button">Export backup</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Saved</div>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "prince-daily-mastery-dashboard-v1";
+      const TASKS = ["mathematics", "communication", "typing", "classes", "practice", "revision"];
+      const DAY_LIST = document.getElementById("day-list");
+      const taskRows = [...document.querySelectorAll(".task-row")];
+      const notesInput = document.getElementById("daily-notes");
+      const toast = document.getElementById("toast");
+      let toastTimer = null;
+      let storageAvailable = true;
+      let selectedDay = 1;
+
+      const localISODate = (date) => {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      };
+      const dateFromISO = (value) => {
+        const [y, m, d] = value.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      };
+      const dayDifference = (first, second) => {
+        const a = dateFromISO(first);
+        const b = dateFromISO(second);
+        return Math.floor((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+      };
+      const dateForDay = (day) => {
+        const date = dateFromISO(state.startDate);
+        date.setDate(date.getDate() + day - 1);
+        return date;
+      };
+      const prettyDate = (date) => new Intl.DateTimeFormat(undefined, { weekday: "long", month: "short", day: "numeric", year: "numeric" }).format(date);
+      const shortDate = (date) => new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(date);
+      const emptyChecks = () => Object.fromEntries(TASKS.map((task) => [task, false]));
+
+      let state;
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed && typeof parsed.startDate === "string" && parsed.checks && typeof parsed.checks === "object") {
+            state = {
+              startDate: parsed.startDate,
+              checks: parsed.checks,
+              notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
+            };
+          }
+        }
+        if (!state) {
+          state = { startDate: localISODate(new Date()), checks: {}, notes: {} };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+      } catch (error) {
+        storageAvailable = false;
+        state = { startDate: localISODate(new Date()), checks: {}, notes: {} };
+      }
+
+      const todayNumber = Math.max(1, dayDifference(state.startDate, localISODate(new Date())) + 1);
+      selectedDay = todayNumber;
+
+      function writeState(message = "Saved automatically") {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          storageAvailable = true;
+          document.getElementById("storage-warning").style.display = "none";
+          document.getElementById("save-status").textContent = message;
+        } catch (error) {
+          storageAvailable = false;
+          document.getElementById("storage-warning").style.display = "block";
+          document.getElementById("save-status").textContent = "Could not save changes";
+        }
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 1500);
+      }
+
+      function checksFor(day) {
+        const saved = state.checks[String(day)] || {};
+        return Object.fromEntries(TASKS.map((task) => [task, saved[task] === true]));
+      }
+
+      function completedCount(day) {
+        return TASKS.filter((task) => checksFor(day)[task]).length;
+      }
+
+      function overallStats() {
+        let total = 0;
+        let daysWithProgress = 0;
+        for (const [day, values] of Object.entries(state.checks)) {
+          const count = TASKS.filter((task) => values && values[task] === true).length;
+          total += count;
+          if (count > 0) daysWithProgress++;
+        }
+        return { total, daysWithProgress };
+      }
+
+      function renderDayList() {
+        const totalDays = Math.max(365, todayNumber, selectedDay);
+        document.getElementById("days-count").textContent = `1–${totalDays}`;
+        const fragment = document.createDocumentFragment();
+        for (let day = 1; day <= totalDays; day++) {
+          const count = completedCount(day);
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `day-link${day === selectedDay ? " active" : ""}`;
+          button.setAttribute("aria-current", day === selectedDay ? "page" : "false");
+          button.dataset.day = String(day);
+          const title = document.createElement("span");
+          title.className = "day-title";
+          title.textContent = `Day ${day}${day === todayNumber ? " · Today" : ""}`;
+          const date = document.createElement("span");
+          date.className = "day-date";
+          date.textContent = shortDate(dateForDay(day));
+          const side = document.createElement("span");
+          side.className = "day-side";
+          side.textContent = `${count}/6`;
+          const dot = document.createElement("span");
+          dot.className = `day-state${count === 6 ? " done" : count > 0 ? " partial" : ""}`;
+          dot.setAttribute("aria-hidden", "true");
+          side.prepend(dot);
+          button.append(title, date, side);
+          fragment.append(button);
+        }
+        DAY_LIST.replaceChildren(fragment);
+        const active = DAY_LIST.querySelector(".day-link.active");
+        if (active) active.scrollIntoView({ block: "nearest" });
+      }
+
+      function renderDay() {
+        const date = dateForDay(selectedDay);
+        const checks = checksFor(selectedDay);
+        const count = TASKS.filter((task) => checks[task]).length;
+        const percent = Math.round((count / TASKS.length) * 100);
+        document.getElementById("summary-day").textContent = `Day ${todayNumber}`;
+        document.getElementById("daily-title").textContent = `Day ${selectedDay}`;
+        document.getElementById("day-kicker").textContent = selectedDay === todayNumber ? "TODAY’S CHECK-IN" : selectedDay < todayNumber ? "DAILY REVIEW" : "UPCOMING DAY";
+        document.getElementById("daily-date").textContent = prettyDate(date);
+        document.getElementById("count-pill").textContent = `${count}/6 completed`;
+        document.getElementById("progress-fill").style.width = `${percent}%`;
+        document.getElementById("progress-percent").textContent = `${percent}%`;
+        document.getElementById("progress-message").textContent = count === 6 ? "All activities completed for this day" : "Your progress for this day";
+        taskRows.forEach((row) => {
+          const key = row.dataset.task;
+          const input = row.querySelector("input");
+          input.checked = checks[key];
+          row.classList.toggle("completed", checks[key]);
+        });
+        notesInput.value = state.notes[String(selectedDay)] || "";
+        document.getElementById("previous-day").disabled = selectedDay <= 1;
+        document.getElementById("next-day").disabled = selectedDay >= 3650;
+        document.getElementById("jump-day").value = selectedDay;
+        document.getElementById("start-date-pill").textContent = `Started ${prettyDate(dateFromISO(state.startDate))}`;
+        const stats = overallStats();
+        document.getElementById("summary-tasks").textContent = String(stats.total);
+        document.getElementById("summary-days").textContent = String(stats.daysWithProgress);
+        renderDayList();
+      }
+
+      DAY_LIST.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-day]");
+        if (!button) return;
+        selectedDay = Number(button.dataset.day);
+        renderDay();
+      });
+
+      taskRows.forEach((row) => {
+        const input = row.querySelector("input");
+        input.addEventListener("change", () => {
+          const dayKey = String(selectedDay);
+          state.checks[dayKey] = { ...checksFor(selectedDay), [row.dataset.task]: input.checked };
+          writeState();
+          renderDay();
+          showToast("Progress saved");
+        });
+      });
+
+      notesInput.addEventListener("input", () => {
+        state.notes[String(selectedDay)] = notesInput.value;
+        writeState("Notes saved automatically");
+      });
+
+      document.getElementById("previous-day").addEventListener("click", () => {
+        if (selectedDay > 1) { selectedDay--; renderDay(); }
+      });
+      document.getElementById("next-day").addEventListener("click", () => {
+        if (selectedDay < 3650) { selectedDay++; renderDay(); }
+      });
+      function jumpToDay() {
+        const field = document.getElementById("jump-day");
+        const value = Number(field.value);
+        if (!Number.isInteger(value) || value < 1 || value > 3650) {
+          showToast("Enter a day from 1 to 3650");
+          field.value = selectedDay;
+          return;
+        }
+        selectedDay = value;
+        renderDay();
+      }
+      document.getElementById("jump-button").addEventListener("click", jumpToDay);
+      document.getElementById("jump-day").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") jumpToDay();
+      });
+
+      document.getElementById("clear-day").addEventListener("click", () => {
+        const confirmed = window.confirm(`Clear all six checkmarks and notes for Day ${selectedDay}? This cannot be undone.`);
+        if (!confirmed) return;
+        delete state.checks[String(selectedDay)];
+        delete state.notes[String(selectedDay)];
+        writeState();
+        renderDay();
+        showToast(`Day ${selectedDay} cleared`);
+      });
+
+      document.getElementById("export-data").addEventListener("click", () => {
+        const backup = { app: "Prince Patel Daily Mastery Dashboard", version: 1, exportedAt: new Date().toISOString(), ...state };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "prince-daily-mastery-backup.json";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast("Backup downloaded");
+      });
+
+      if (!storageAvailable) document.getElementById("storage-warning").style.display = "block";
+      renderDay();
+      writeState();
+    })();
+  </script>
+</body>
+</html>
